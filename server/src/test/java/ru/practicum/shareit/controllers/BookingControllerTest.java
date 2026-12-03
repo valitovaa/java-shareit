@@ -63,13 +63,9 @@ class BookingControllerTest {
         mockMvc.perform(post("/bookings")
                         .header("X-Sharer-User-Id", 2L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "itemId": 10,
-                                    "start": "2026-12-10T10:00:00",
-                                    "end": "2026-12-11T10:00:00"
-                                }
-                                """))
+                        .content("{\"itemId\": 10, "
+                                + "\"start\": \"2026-12-10T10:00:00\", "
+                                + "\"end\": \"2026-12-11T10:00:00\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.status").value("WAITING"))

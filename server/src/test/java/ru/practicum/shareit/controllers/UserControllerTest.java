@@ -1,5 +1,4 @@
-
-package ru.practicum.shareit.user;
+package ru.practicum.shareit.controllers;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import ru.practicum.shareit.user.UserController;
 import ru.practicum.shareit.user.model.User;
 import ru.practicum.shareit.user.service.UserService;
 
@@ -54,12 +54,7 @@ class UserControllerTest {
 
         mockMvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Иван",
-                                    "email": "ivan@mail.ru"
-                                }
-                                """))
+                        .content("{\"name\": \"Иван\", \"email\": \"ivan@mail.ru\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Иван"))
@@ -80,12 +75,7 @@ class UserControllerTest {
 
         mockMvc.perform(patch("/users/1")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Пётр",
-                                    "email": "petr@mail.ru"
-                                }
-                                """))
+                        .content("{\"name\": \"Пётр\", \"email\": \"petr@mail.ru\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Пётр"))

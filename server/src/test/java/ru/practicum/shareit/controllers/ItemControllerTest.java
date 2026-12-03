@@ -55,13 +55,9 @@ class ItemControllerTest {
         mockMvc.perform(post("/items")
                         .header("X-Sharer-User-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Дрель",
-                                    "description": "Электрическая дрель",
-                                    "available": true
-                                }
-                                """))
+                        .content("{\"name\": \"Дрель\", "
+                                + "\"description\": \"Электрическая дрель\", "
+                                + "\"available\": true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.name").value("Дрель"))
@@ -91,12 +87,8 @@ class ItemControllerTest {
         mockMvc.perform(patch("/items/10")
                         .header("X-Sharer-User-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "name": "Новая дрель",
-                                    "description": "Обновлённое описание"
-                                }
-                                """))
+                        .content("{\"name\": \"Новая дрель\", "
+                                + "\"description\": \"Обновлённое описание\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.name").value("Новая дрель"))
@@ -199,11 +191,7 @@ class ItemControllerTest {
         mockMvc.perform(post("/items/10/comment")
                         .header("X-Sharer-User-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "text": "Всё отлично"
-                                }
-                                """))
+                        .content("{\"text\": \"Всё отлично\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.text").value("Всё отлично"))

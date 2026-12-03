@@ -8,7 +8,7 @@ import java.util.List;
 
 public class ItemRequestMapper {
 
-    public static ItemRequest map(ItemRequestDto requestDto, User requestor){
+    public static ItemRequest map(ItemRequestDto requestDto, User requestor) {
 
         return new ItemRequest(
                 requestDto.getId(),
@@ -19,7 +19,7 @@ public class ItemRequestMapper {
     }
 
 
-    public static ItemRequestDto map(ItemRequest request){
+    public static ItemRequestDto map(ItemRequest request) {
 
         return new ItemRequestDto(
                 request.getId(),
@@ -31,8 +31,8 @@ public class ItemRequestMapper {
 
     }
 
-    public static List<ItemRequestDto> mapList(List<ItemRequest> requestList){
-        return  requestList.stream().map(ItemRequestMapper::map).toList();
+    public static List<ItemRequestDto> mapList(List<ItemRequest> requestList) {
+        return requestList.stream().map(ItemRequestMapper::map).toList();
     }
 
 }

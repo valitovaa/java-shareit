@@ -40,7 +40,7 @@ public class ItemMapper {
         return item;
     }
 
-    public static ItemRequestAnswerDto itemRequestAnswerDto(Item item){
+    public static ItemRequestAnswerDto itemRequestAnswerDto(Item item) {
         return new ItemRequestAnswerDto(
                 item.getId(),
                 item.getName(),

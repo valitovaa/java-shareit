@@ -38,25 +38,16 @@ class ItemControllerTest {
         itemDto.setDescription("Дрель для ремонта");
         itemDto.setAvailable(true);
 
-        when(itemClient.addItem(any(ItemDto.class), eq(1L)))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.addItem(any(ItemDto.class), eq(1L))).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(post("/items")
-                        .header("X-Sharer-User-Id", 1L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(itemDto)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/items").header("X-Sharer-User-Id", 1L).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(itemDto))).andExpect(status().isOk());
 
         verify(itemClient).addItem(any(ItemDto.class), eq(1L));
     }
 
     @Test
     void addItem_shouldReturnBadRequest_whenUserIdIsNotPositive() throws Exception {
-        mockMvc.perform(post("/items")
-                        .header("X-Sharer-User-Id", 0L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/items").header("X-Sharer-User-Id", 0L).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }
@@ -68,81 +59,57 @@ class ItemControllerTest {
         itemDto.setDescription("Новое описание");
         itemDto.setAvailable(true);
 
-        when(itemClient.updateItem(eq(1L), any(ItemDto.class), eq(2L)))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.updateItem(eq(1L), any(ItemDto.class), eq(2L))).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(patch("/items/1")
-                        .header("X-Sharer-User-Id", 2L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(itemDto)))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/items/1").header("X-Sharer-User-Id", 2L).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(itemDto))).andExpect(status().isOk());
 
         verify(itemClient).updateItem(eq(1L), any(ItemDto.class), eq(2L));
     }
 
     @Test
     void updateItem_shouldReturnBadRequest_whenItemIdIsNotPositive() throws Exception {
-        mockMvc.perform(patch("/items/0")
-                        .header("X-Sharer-User-Id", 2L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/items/0").header("X-Sharer-User-Id", 2L).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }
 
     @Test
     void updateItem_shouldReturnBadRequest_whenUserIdIsNotPositive() throws Exception {
-        mockMvc.perform(patch("/items/1")
-                        .header("X-Sharer-User-Id", 0L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(patch("/items/1").header("X-Sharer-User-Id", 0L).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }
 
     @Test
     void getItemById_shouldReturnOk() throws Exception {
-        when(itemClient.getItemById(1L, 2L))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.getItemById(1L, 2L)).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/items/1")
-                        .header("X-Sharer-User-Id", 2L))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/items/1").header("X-Sharer-User-Id", 2L)).andExpect(status().isOk());
 
         verify(itemClient).getItemById(1L, 2L);
     }
 
     @Test
     void getItemById_shouldReturnBadRequest_whenItemIdIsNotPositive() throws Exception {
-        mockMvc.perform(get("/items/0")
-                        .header("X-Sharer-User-Id", 2L))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/items/0").header("X-Sharer-User-Id", 2L)).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }
 
     @Test
     void findAllByOwnerId_shouldReturnOk() throws Exception {
-        when(itemClient.findAllByOwnerId(1L))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.findAllByOwnerId(1L)).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/items")
-                        .header("X-Sharer-User-Id", 1L))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/items").header("X-Sharer-User-Id", 1L)).andExpect(status().isOk());
 
         verify(itemClient).findAllByOwnerId(1L);
     }
 
     @Test
     void searchItems_shouldReturnOk() throws Exception {
-        when(itemClient.searchItems("дрель"))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.searchItems("дрель")).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/items/search")
-                        .param("text", "дрель"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/items/search").param("text", "дрель")).andExpect(status().isOk());
 
         verify(itemClient).searchItems("дрель");
     }
@@ -152,36 +119,23 @@ class ItemControllerTest {
         CommentDto commentDto = new CommentDto();
         commentDto.setText("Хорошая вещь");
 
-        when(itemClient.postComment(eq(1L), eq(2L), any(CommentDto.class)))
-                .thenReturn(ResponseEntity.ok().build());
+        when(itemClient.postComment(eq(1L), eq(2L), any(CommentDto.class))).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(post("/items/1/comment")
-                        .header("X-Sharer-User-Id", 2L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(commentDto)))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/items/1/comment").header("X-Sharer-User-Id", 2L).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(commentDto))).andExpect(status().isOk());
 
         verify(itemClient).postComment(eq(1L), eq(2L), any(CommentDto.class));
     }
 
     @Test
     void postComment_shouldReturnBadRequest_whenItemIdIsNotPositive() throws Exception {
-        mockMvc.perform(post("/items/0/comment")
-                        .header("X-Sharer-User-Id", 2L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"text\":\"Хорошая вещь\"}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/items/0/comment").header("X-Sharer-User-Id", 2L).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Хорошая вещь\"}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }
 
     @Test
     void postComment_shouldReturnBadRequest_whenCommentIsInvalid() throws Exception {
-        mockMvc.perform(post("/items/1/comment")
-                        .header("X-Sharer-User-Id", 2L)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"text\":\"\"}"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/items/1/comment").header("X-Sharer-User-Id", 2L).contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"\"}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(itemClient);
     }

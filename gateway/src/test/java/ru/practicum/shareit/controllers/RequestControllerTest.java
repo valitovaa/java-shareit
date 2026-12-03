@@ -14,8 +14,9 @@ import ru.practicum.shareit.request.RequestController;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(RequestController.class)
 class RequestControllerTest {
@@ -33,109 +34,71 @@ class RequestControllerTest {
 
     @Test
     void addRequest_shouldReturnOk() throws Exception {
-        when(requestClient.addRequest(any(), eq(1L)))
-                .thenReturn(ResponseEntity.ok().build());
+        when(requestClient.addRequest(any(), eq(1L))).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(post("/requests")
-                        .header(USER_HEADER, 1)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "description": "Нужна дрель"
-                                }
-                                """))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/requests").header(USER_HEADER, 1).contentType(MediaType.APPLICATION_JSON).content("{\"description\": \"Нужна дрель\"}")).andExpect(status().isOk());
 
         verify(requestClient).addRequest(any(), eq(1L));
     }
 
     @Test
     void addRequest_shouldReturnBadRequest_whenDescriptionIsBlank() throws Exception {
-        mockMvc.perform(post("/requests")
-                        .header(USER_HEADER, 1)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "description": "   "
-                                }
-                                """))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/requests").header(USER_HEADER, 1).contentType(MediaType.APPLICATION_JSON).content("{\"description\": \"   \"}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(requestClient);
     }
 
     @Test
     void addRequest_shouldReturnBadRequest_whenUserIdIsNotPositive() throws Exception {
-        mockMvc.perform(post("/requests")
-                        .header(USER_HEADER, 0)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                    "description": "Нужна дрель"
-                                }
-                                """))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/requests").header(USER_HEADER, 0).contentType(MediaType.APPLICATION_JSON).content("{\"description\": \"Нужна дрель\"}")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(requestClient);
     }
 
     @Test
     void getRequestsByUser_shouldReturnOk() throws Exception {
-        when(requestClient.getRequestsByUser(1L))
-                .thenReturn(ResponseEntity.ok().build());
+        when(requestClient.getRequestsByUser(1L)).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/requests")
-                        .header(USER_HEADER, 1))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/requests").header(USER_HEADER, 1)).andExpect(status().isOk());
 
         verify(requestClient).getRequestsByUser(1L);
     }
 
     @Test
     void getRequestsByUser_shouldReturnBadRequest_whenUserIdIsNotPositive() throws Exception {
-        mockMvc.perform(get("/requests")
-                        .header(USER_HEADER, 0))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/requests").header(USER_HEADER, 0)).andExpect(status().isBadRequest());
 
         verifyNoInteractions(requestClient);
     }
 
     @Test
     void getOthersRequests_shouldReturnOk() throws Exception {
-        when(requestClient.getOthersRequests(1L))
-                .thenReturn(ResponseEntity.ok().build());
+        when(requestClient.getOthersRequests(1L)).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/requests/all")
-                        .header(USER_HEADER, 1))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/requests/all").header(USER_HEADER, 1)).andExpect(status().isOk());
 
         verify(requestClient).getOthersRequests(1L);
     }
 
     @Test
     void getOthersRequests_shouldReturnBadRequest_whenUserIdIsNotPositive() throws Exception {
-        mockMvc.perform(get("/requests/all")
-                        .header(USER_HEADER, 0))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/requests/all").header(USER_HEADER, 0)).andExpect(status().isBadRequest());
 
         verifyNoInteractions(requestClient);
     }
 
     @Test
     void getRequestInfo_shouldReturnOk() throws Exception {
-        when(requestClient.getRequestInfo(1L))
-                .thenReturn(ResponseEntity.ok().build());
+        when(requestClient.getRequestInfo(1L)).thenReturn(ResponseEntity.ok().build());
 
-        mockMvc.perform(get("/requests/1"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/requests/1")).andExpect(status().isOk());
 
         verify(requestClient).getRequestInfo(1L);
     }
 
     @Test
     void getRequestInfo_shouldReturnBadRequest_whenRequestIdIsNotPositive() throws Exception {
-        mockMvc.perform(get("/requests/0"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/requests/0")).andExpect(status().isBadRequest());
 
         verifyNoInteractions(requestClient);
     }

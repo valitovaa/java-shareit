@@ -29,7 +29,7 @@ public class RequestClient extends BaseClient {
 
     }
 
-    public ResponseEntity<Object> getRequestsByUser( Long userId) {
+    public ResponseEntity<Object> getRequestsByUser(Long userId) {
         return get("", userId);
     }
 

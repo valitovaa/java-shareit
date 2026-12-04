@@ -247,7 +247,7 @@ class BaseClientTest {
     private static class TestClient extends BaseClient {
 
         TestClient(RestTemplate restTemplate) {
-            super(restTemplate);
+            super(restTemplate, "");
         }
 
         ResponseEntity<Object> getRequest(String path) {

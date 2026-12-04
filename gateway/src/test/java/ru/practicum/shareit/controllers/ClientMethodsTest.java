@@ -1,12 +1,12 @@
-
 package ru.practicum.shareit.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.DefaultUriBuilderFactory;
 import ru.practicum.shareit.booking.BookingClient;
 import ru.practicum.shareit.booking.dto.BookItemRequestDto;
 import ru.practicum.shareit.booking.dto.BookingState;
@@ -36,24 +36,34 @@ class ClientMethodsTest {
 
     @BeforeEach
     void setUp() {
-        RestTemplateBuilder builder = new RestTemplateBuilder();
+        RestTemplate bookingRestTemplate = createRestTemplate();
+        RestTemplate itemRestTemplate = createRestTemplate();
+        RestTemplate userRestTemplate = createRestTemplate();
+        RestTemplate requestRestTemplate = createRestTemplate();
 
-        bookingClient = new BookingClient("http://localhost", builder);
-        itemClient = new ItemClient("http://localhost", builder);
-        userClient = new UserClient("http://localhost", builder);
-        requestClient = new RequestClient("http://localhost", builder);
+        bookingClient = new BookingClient(bookingRestTemplate);
+        itemClient = new ItemClient(itemRestTemplate);
+        userClient = new UserClient(userRestTemplate);
+        requestClient = new RequestClient(requestRestTemplate);
 
-        bookingServer = MockRestServiceServer.bindTo(bookingClient.rest).build();
-        itemServer = MockRestServiceServer.bindTo(itemClient.rest).build();
-        userServer = MockRestServiceServer.bindTo(userClient.rest).build();
-        requestServer = MockRestServiceServer.bindTo(requestClient.rest).build();
+        bookingServer = MockRestServiceServer.bindTo(bookingRestTemplate).build();
+        itemServer = MockRestServiceServer.bindTo(itemRestTemplate).build();
+        userServer = MockRestServiceServer.bindTo(userRestTemplate).build();
+        requestServer = MockRestServiceServer.bindTo(requestRestTemplate).build();
+    }
+
+    private RestTemplate createRestTemplate() {
+        RestTemplate restTemplate = new RestTemplate();
+        restTemplate.setUriTemplateHandler(
+                new DefaultUriBuilderFactory("http://localhost")
+        );
+        return restTemplate;
     }
 
     @Test
     void bookingClientShouldSendAllRequests() {
         BookItemRequestDto bookingDto = new BookItemRequestDto();
 
-        // Сначала регистрируем все ожидаемые запросы
         bookingServer.expect(requestTo("http://localhost/bookings?state=ALL&from=0&size=10"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header("X-Sharer-User-Id", "1"))
@@ -79,7 +89,6 @@ class ClientMethodsTest {
                 .andExpect(header("X-Sharer-User-Id", "1"))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-        // Затем выполняем запросы
         bookingClient.getBookings(1L, BookingState.ALL, 0, 10);
         bookingClient.bookingApproval(1L, 10L, true);
         bookingClient.getBookingsByOwner(1L, BookingState.ALL, 0, 10);

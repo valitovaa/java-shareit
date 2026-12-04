@@ -23,13 +23,14 @@ public class ItemController {
     private final UserService userService;
 
     @PostMapping
-    public ItemDto addItem(@RequestBody ItemDto itemDto, @RequestHeader("X-Sharer-User-Id") Long userId) {
+    public ItemDto addItem(@RequestBody ItemDto itemDto,
+                           @RequestHeader("X-Sharer-User-Id") Long userId) {
         User owner = userService.findUserById(userId);
 
         Item item = ItemMapper.map(itemDto);
         item.setOwner(owner);
 
-        Item addedItem = itemService.addItem(ItemMapper.map(itemDto), itemDto.getRequestId());
+        Item addedItem = itemService.addItem(item, itemDto.getRequestId());
         return mapToItemDto(addedItem);
     }
 

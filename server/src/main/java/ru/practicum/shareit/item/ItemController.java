@@ -23,43 +23,30 @@ public class ItemController {
     private final UserService userService;
 
     @PostMapping
-    public ItemDto addItem(
-            @RequestBody ItemDto itemDto,
-            @RequestHeader("X-Sharer-User-Id") Long userId
-    ) {
+    public ItemDto addItem(@RequestBody ItemDto itemDto, @RequestHeader("X-Sharer-User-Id") Long userId) {
         User owner = userService.findUserById(userId);
 
         Item item = ItemMapper.map(itemDto);
         item.setOwner(owner);
 
-        Item addedItem = itemService.addItem(item);
-
+        Item addedItem = itemService.addItem(ItemMapper.map(itemDto), itemDto.getRequestId());
         return mapToItemDto(addedItem);
     }
 
     @PatchMapping("/{itemId}")
-    public ItemDto updateItem(
-            @PathVariable Long itemId,
-            @RequestBody ItemDto itemDto,
-            @RequestHeader("X-Sharer-User-Id") Long userId
-    ) {
+    public ItemDto updateItem(@PathVariable Long itemId, @RequestBody ItemDto itemDto, @RequestHeader("X-Sharer-User-Id") Long userId) {
         Item item = itemService.updateItem(itemId, itemDto, userId);
 
         return mapToItemDto(item);
     }
 
     @GetMapping("/{itemId}")
-    public ItemDto getItemById(
-            @PathVariable Long itemId,
-            @RequestHeader("X-Sharer-User-Id") Long userId
-    ) {
+    public ItemDto getItemById(@PathVariable Long itemId, @RequestHeader("X-Sharer-User-Id") Long userId) {
         return itemService.getItemById(itemId, userId);
     }
 
     @GetMapping
-    public List<OwnerItemDto> findAllByOwnerId(
-            @RequestHeader("X-Sharer-User-Id") Long userId
-    ) {
+    public List<OwnerItemDto> findAllByOwnerId(@RequestHeader("X-Sharer-User-Id") Long userId) {
         return itemService.findAllByOwnerId(userId);
     }
 
@@ -71,28 +58,19 @@ public class ItemController {
     }
 
     @PostMapping("/{itemId}/comment")
-    public CommentDto postComment(
-            @PathVariable Long itemId,
-            @RequestHeader("X-Sharer-User-Id") Long userId,
-            @RequestBody CommentDto commentDto
-    ) {
-        return CommentMapper.map(
-                itemService.postComment(itemId, userId, commentDto.getText())
-        );
+    public CommentDto postComment(@PathVariable Long itemId, @RequestHeader("X-Sharer-User-Id") Long userId, @RequestBody CommentDto commentDto) {
+        return CommentMapper.map(itemService.postComment(itemId, userId, commentDto.getText()));
     }
 
 
     private ItemDto mapToItemDto(Item item) {
-        List<CommentDto> comments =
-                itemService.findCommentsByItemId(item.getId());
+        List<CommentDto> comments = itemService.findCommentsByItemId(item.getId());
 
         return ItemMapper.map(item, comments, null, null);
     }
 
     private List<ItemDto> convertListToDto(List<Item> itemList) {
-        return itemList.stream()
-                .map(this::mapToItemDto)
-                .toList();
+        return itemList.stream().map(this::mapToItemDto).toList();
     }
 
 }

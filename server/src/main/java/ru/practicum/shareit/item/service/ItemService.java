@@ -12,7 +12,7 @@ import java.util.List;
 @Service
 public interface ItemService {
 
-    Item addItem(Item item);
+    Item addItem(Item item, Long requestId);
 
     Item findItemById(Long id);
 

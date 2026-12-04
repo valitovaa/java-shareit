@@ -20,6 +20,8 @@ import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.dto.OwnerItemDto;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.item.repository.ItemRepository;
+import ru.practicum.shareit.request.model.ItemRequest;
+import ru.practicum.shareit.request.repository.ItemRequestRepository;
 import ru.practicum.shareit.user.model.User;
 import ru.practicum.shareit.user.service.UserService;
 
@@ -33,6 +35,7 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ItemServiceImp implements ItemService {
 
+    private final ItemRequestRepository itemRequestRepository;
     private final ItemRepository itemRepository;
     private final BookingRepository bookingRepository;
     private final CommentRepository commentRepository;
@@ -40,7 +43,14 @@ public class ItemServiceImp implements ItemService {
 
     @Override
     @Transactional
-    public Item addItem(Item item) {
+    public Item addItem(Item item, Long requestId) {
+        if (requestId != null) {
+            ItemRequest request = itemRequestRepository.findById(requestId)
+                    .orElseThrow(() -> new NotFoundException("Запрос не найден"));
+
+            item.setRequest(request);
+        }
+
         return itemRepository.save(item);
     }
 

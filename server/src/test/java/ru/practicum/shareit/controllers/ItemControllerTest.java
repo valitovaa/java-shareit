@@ -49,7 +49,7 @@ class ItemControllerTest {
         item.setOwner(owner);
 
         when(userService.findUserById(1L)).thenReturn(owner);
-        when(itemService.addItem(any(Item.class))).thenReturn(item);
+        when(itemService.addItem(any(Item.class), null)).thenReturn(item);
         when(itemService.findCommentsByItemId(10L)).thenReturn(List.of());
 
         mockMvc.perform(post("/items")
@@ -69,7 +69,7 @@ class ItemControllerTest {
         verify(itemService).addItem(argThat(savedItem ->
                 savedItem.getOwner().equals(owner)
                         && "Дрель".equals(savedItem.getName())
-        ));
+        ), null);
     }
 
     @Test

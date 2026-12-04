@@ -56,7 +56,7 @@ class ItemServiceImpTest {
         Item item = new Item();
         when(itemRepository.save(item)).thenReturn(item);
 
-        assertEquals(item, itemService.addItem(item));
+        assertEquals(item, itemService.addItem(item, null));
         verify(itemRepository).save(item);
     }
 
